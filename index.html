@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mehi's Cat Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --lavender-100: #f3e8ff;
+      --lavender-200: #e9d5ff;
+      --lavender-300: #d8b4fe;
+      --lavender-400: #c084fc;
+      --lavender-500: #a855f7;
+      --lavender-600: #9333ea;
+      --lavender-700: #7e22ce;
+      --cream: #fef7ff;
+      --soft-pink: #fce7f3;
+      --accent: #f472b6;
+    }
+
+    * {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--lavender-100) 0%, var(--cream) 50%, var(--soft-pink) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .title-font {
+      font-family: 'Baloo 2', cursive;
+    }
+
+    /* Floating paw prints */
+    .paw-float {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.15;
+      animation: floatPaw 15s infinite ease-in-out;
+    }
+
+    @keyframes floatPaw {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-30px) rotate(10deg); }
+      50% { transform: translateY(-10px) rotate(-5deg); }
+      75% { transform: translateY(-40px) rotate(15deg); }
+    }
+
+    /* Cat face CSS */
+    .cat-face {
+      width: 80px;
+      height: 70px;
+      background: var(--lavender-400);
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+      display: inline-block;
+    }
+
+    .cat-ear {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-bottom: 25px solid var(--lavender-400);
+      top: -18px;
+    }
+
+    .cat-ear.left { left: 5px; transform: rotate(-15deg); }
+    .cat-ear.right { right: 5px; transform: rotate(15deg); }
+
+    .cat-ear-inner {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 15px solid var(--soft-pink);
+      top: 5px;
+      left: -8px;
+    }
+
+    .cat-eye {
+      position: absolute;
+      width: 16px;
+      height: 18px;
+      background: #1a1a2e;
+      border-radius: 50%;
+      top: 22px;
+    }
+
+    .cat-eye.left { left: 15px; }
+    .cat-eye.right { right: 15px; }
+
+    .cat-eye::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+    }
+
+    .cat-nose {
+      position: absolute;
+      width: 12px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+      top: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .cat-mouth {
+      position: absolute;
+      width: 20px;
+      height: 10px;
+      border: 2px solid var(--lavender-600);
+      border-top: none;
+      border-radius: 0 0 50% 50%;
+      top: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: transparent;
+    }
+
+    .cat-whisker {
+      position: absolute;
+      width: 25px;
+      height: 2px;
+      background: var(--lavender-600);
+      top: 42px;
+    }
+
+    .cat-whisker.left-1 { left: -15px; transform: rotate(-10deg); }
+    .cat-whisker.left-2 { left: -15px; top: 48px; }
+    .cat-whisker.left-3 { left: -15px; top: 54px; transform: rotate(10deg); }
+    .cat-whisker.right-1 { right: -15px; transform: rotate(10deg); }
+    .cat-whisker.right-2 { right: -15px; top: 48px; }
+    .cat-whisker.right-3 { right: -15px; top: 54px; transform: rotate(-10deg); }
+
+    /* Game card styles */
+    .game-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(243,232,255,0.8));
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(147, 51, 234, 0.15);
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(147, 51, 234, 0.25);
+      border-color: var(--lavender-400);
+    }
+
+    .game-card.completed {
+      background: linear-gradient(145deg, rgba(167, 139, 250, 0.3), rgba(244, 114, 182, 0.2));
+      border-color: var(--accent);
+    }
+
+    /* Game modal */
+    .modal-overlay {
+      background: rgba(26, 26, 46, 0.6);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content {
+      background: linear-gradient(180deg, var(--cream) 0%, var(--lavender-100) 100%);
+      border-radius: 32px;
+      box-shadow: 0 25px 80px rgba(147, 51, 234, 0.3);
+    }
+
+    /* Button styles */
+    .btn-lavender {
+      background: linear-gradient(135deg, var(--lavender-400), var(--lavender-500));
+      color: white;
+      border-radius: 16px;
+      padding: 12px 28px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+    }
+
+    .btn-lavender:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+    }
+
+    .btn-lavender:active {
+      transform: scale(0.98);
+    }
+
+    /* Animations */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    .bounce { animation: bounce 2s infinite; }
+    .wiggle { animation: wiggle 0.5s infinite; }
+
+    /* Progress bar */
+    .progress-fill {
+      background: linear-gradient(90deg, var(--lavender-400), var(--accent));
+      transition: width 0.5s ease;
+    }
+
+    /* Game specific styles */
+    .fish {
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .fish:hover {
+      transform: scale(1.2);
+    }
+
+    .memory-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .memory-card-inner {
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+
+    .memory-card.flipped .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-card-front, .memory-card-back {
+      backface-visibility: hidden;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+
+    .memory-card-back {
+      transform: rotateY(180deg);
+    }
+
+    .laser-dot {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, #ff4444, #cc0000);
+      border-radius: 50%;
+      box-shadow: 0 0 20px #ff4444, 0 0 40px #ff4444;
+      cursor: pointer;
+    }
+
+    .treat {
+      position: absolute;
+      font-size: 24px;
+      cursor: pointer;
+      animation: fall linear;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-50px); }
+      to { transform: translateY(calc(100vh - 100px)); }
+    }
+
+    /* Final message */
+    .final-message {
+      animation: revealMessage 1s ease forwards;
+    }
+
+    @keyframes revealMessage {
+      from { 
+        opacity: 0; 
+        transform: scale(0.5) rotate(-5deg);
+      }
+      to { 
+        opacity: 1; 
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .heart-burst {
+      animation: heartBurst 0.6s ease forwards;
+    }
+
+    @keyframes heartBurst {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+  <!-- Floating paw prints background -->
+  <div id="paws-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+  <!-- Main container -->
+  <div class="relative z-10 max-w-6xl mx-auto">
+    <!-- Header -->
+    <header class="text-center mb-8">
+      <div class="inline-block bounce">
+        <div class="cat-face mb-4">
+          <div class="cat-ear left"><div class="cat-ear-inner"></div></div>
+          <div class="cat-ear right"><div class="cat-ear-inner"></div></div>
+          <div class="cat-eye left"></div>
+          <div class="cat-eye right"></div>
+          <div class="cat-nose"></div>
+          <div class="cat-mouth"></div>
+          <div class="cat-whisker left-1"></div>
+          <div class="cat-whisker left-2"></div>
+          <div class="cat-whisker left-3"></div>
+          <div class="cat-whisker right-1"></div>
+          <div class="cat-whisker right-2"></div>
+          <div class="cat-whisker right-3"></div>
+        </div>
+      </div>
+      <h1 class="title-font text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-purple-600 mb-2">
+        Mehi's Cat Games
+      </h1>
+      <p class="text-purple-700 text-lg">Complete all 10 games for a special message!</p>
+      
+      <!-- Progress -->
+      <div class="mt-6 max-w-md mx-auto">
+        <div class="flex justify-between text-sm text-purple-600 mb-2">
+          <span>Progress</span>
+          <span id="progress-text">0 / 10 games</span>
+        </div>
+        <div class="h-4 bg-white/50 rounded-full overflow-hidden shadow-inner">
+          <div id="progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Games Grid -->
+    <div id="games-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+      <!-- Games will be inserted here by JS -->
+    </div>
+  </div>
+
+  <!-- Game Modal -->
+  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="modal-content w-full max-w-lg p-6 md:p-8 relative">
+      <button id="close-modal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-purple-100 text-purple-600 hover:bg-purple-200 transition flex items-center justify-center text-2xl">&times;</button>
+      <div id="game-area"></div>
+    </div>
+  </div>
+
+  <!-- Final Message Modal -->
+  <div id="final-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="modal-content w-full max-w-lg p-8 text-center final-message">
+      <div id="final-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize data first
+    const games = [
+      { id: 1, name: "Catch the Fish", icon: "🐟", desc: "Click 5 fish before they escape!" },
+      { id: 2, name: "Cat Memory", icon: "🧠", desc: "Match all cat pairs!" },
+      { id: 3, name: "Yarn Ball", icon: "🧶", desc: "Click 8 yarn balls!" },
+      { id: 4, name: "Feed Me", icon: "🍽️", desc: "Drag food to the hungry cat!" },
+      { id: 5, name: "Laser Chase", icon: "🔴", desc: "Catch the laser 6 times!" },
+      { id: 6, name: "Treat Catch", icon: "🍪", desc: "Catch 10 falling treats!" },
+      { id: 7, name: "Cat Nap", icon: "😴", desc: "Stop the timer at the right moment!" },
+      { id: 8, name: "Mouse Hunt", icon: "🐭", desc: "Find 5 hiding mice!" },
+      { id: 9, name: "Purr Buttons", icon: "🎵", desc: "Repeat the sound pattern!" },
+      { id: 10, name: "Cat Spa", icon: "✨", desc: "Give the cat a gentle brush!" }
+    ];
+
+    let completedGames = new Set();
+
+    // DOM elements
+    const gamesGrid = document.getElementById('games-grid');
+    const gameModal = document.getElementById('game-modal');
+    const gameArea = document.getElementById('game-area');
+    const closeModal = document.getElementById('close-modal');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const finalModal = document.getElementById('final-modal');
+    const finalContent = document.getElementById('final-content');
+
+    // Create floating paw prints
+    function createPawPrints() {
+      const container = document.getElementById('paws-container');
+      const pawSVG = `<svg viewBox="0 0 100 100" fill="currentColor" class="text-purple-400">
+        <ellipse cx="50" cy="65" rx="25" ry="20"/>
+        <circle cx="25" cy="35" r="12"/>
+        <circle cx="50" cy="25" r="12"/>
+        <circle cx="75" cy="35" r="12"/>
+      </svg>`;
+
+      for (let i = 0; i < 15; i++) {
+        const paw = document.createElement('div');
+        paw.className = 'paw-float';
+        paw.innerHTML = pawSVG;
+        paw.style.left = Math.random() * 100 + '%';
+        paw.style.top = Math.random() * 100 + '%';
+        paw.style.width = (30 + Math.random() * 40) + 'px';
+        paw.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(paw);
+      }
+    }
+
+    // Render games grid
+    function renderGames() {
+      gamesGrid.innerHTML = games.map(game => `
+        <div class="game-card p-4 md:p-6 text-center cursor-pointer ${completedGames.has(game.id) ? 'completed' : ''}" 
+             data-game-id="${game.id}" onclick="startGame(${game.id})">
+          <div class="text-4xl md:text-5xl mb-3 ${completedGames.has(game.id) ? 'wiggle' : ''}">${game.icon}</div>
+          <h3 class="font-semibold text-purple-800 text-sm md:text-base">${game.name}</h3>
+          ${completedGames.has(game.id) ? '<div class="mt-2 text-pink-500 font-bold">Complete!</div>' : `<p class="text-xs text-purple-600 mt-1 hidden md:block">${game.desc}</p>`}
+        </div>
+      `).join('');
+    }
+
+    // Update progress
+    function updateProgress() {
+      const count = completedGames.size;
+      const percent = (count / 10) * 100;
+      progressBar.style.width = percent + '%';
+      progressText.textContent = `${count} / 10 games`;
+
+      if (count === 10) {
+        setTimeout(showFinalMessage, 500);
+      }
+    }
+
+    // Complete game
+    function completeGame(gameId) {
+      completedGames.add(gameId);
+      renderGames();
+      updateProgress();
+      closeModal.click();
+    }
+
+    // Start game
+    function startGame(gameId) {
+      if (completedGames.has(gameId)) return;
+      
+      gameModal.classList.remove('hidden');
+      gameModal.classList.add('flex');
+      
+      const game = games.find(g => g.id === gameId);
+      gameArea.innerHTML = `<h2 class="title-font text-2xl text-purple-700 mb-4 text-center">${game.name}</h2>`;
+      
+      switch(gameId) {
+        case 1: initFishGame(); break;
+        case 2: initMemoryGame(); break;
+        case 3: initYarnGame(); break;
+        case 4: initFeedGame(); break;
+        case 5: initLaserGame(); break;
+        case 6: initTreatGame(); break;
+        case 7: initNapGame(); break;
+        case 8: initMouseGame(); break;
+        case 9: initPurrGame(); break;
+        case 10: initSpaGame(); break;
+      }
+    }
+
+    // Close modal
+    closeModal.addEventListener('click', () => {
+      gameModal.classList.add('hidden');
+      gameModal.classList.remove('flex');
+    });
+
+    // Game 1: Catch the Fish
+    function initFishGame() {
+      let caught = 0;
+      const needed = 5;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Click the fish! (${caught}/${needed})</p>
+        <div id="fish-pond" class="relative h-64 bg-gradient-to-b from-blue-200 to-blue-400 rounded-2xl overflow-hidden">
+        </div>
+      `;
+      
+      const pond = document.getElementById('fish-pond');
+      
+      function spawnFish() {
+        if (caught >= needed) return;
+        
+        const fish = document.createElement('div');
+        fish.className = 'fish absolute text-4xl';
+        fish.textContent = '🐟';
+        fish.style.left = Math.random() * 80 + '%';
+        fish.style.top = Math.random() * 70 + '%';
+        fish.style.transition = 'all 0.3s';
+        
+        fish.onclick = () => {
+          caught++;
+          fish.textContent = '✨';
+          setTimeout(() => fish.remove(), 200);
+          
+          document.querySelector('#game-area p').textContent = `Click the fish! (${caught}/${needed})`;
+          
+          if (caught >= needed) {
+            setTimeout(() => completeGame(1), 300);
+          }
+        };
+        
+        pond.appendChild(fish);
+        
+        setTimeout(() => {
+          if (fish.parentNode) {
+            fish.style.opacity = '0';
+            setTimeout(() => fish.remove(), 300);
+          }
+        }, 2000);
+      }
+      
+      for (let i = 0; i < 3; i++) spawnFish();
+      const spawnInterval = setInterval(() => {
+        if (caught >= needed) {
+          clearInterval(spawnInterval);
+          return;
+        }
+        spawnFish();
+      }, 800);
+    }
+
+    // Game 2: Cat Memory
+    function initMemoryGame() {
+      const cats = ['😺', '😸', '😻', '😽', '🙀', '😿'];
+      const cards = [...cats, ...cats].sort(() => Math.random() - 0.5);
+      let flipped = [];
+      let matched = 0;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Match the cats!</p>
+        <div class="grid grid-cols-4 gap-2">
+          ${cards.map((cat, i) => `
+            <div class="memory-card aspect-square" data-index="${i}" data-cat="${cat}">
+              <div class="memory-card-inner relative w-full h-full">
+                <div class="memory-card-front bg-purple-300 flex items-center justify-center text-2xl">❓</div>
+                <div class="memory-card-back bg-pink-200 flex items-center justify-center text-3xl">${cat}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      
+      document.querySelectorAll('.memory-card').forEach(card => {
+        card.onclick = () => {
+          if (flipped.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          
+          card.classList.add('flipped');
+          flipped.push(card);
+          
+          if (flipped.length === 2) {
+            const [a, b] = flipped;
+            if (a.dataset.cat === b.dataset.cat) {
+              matched++;
+              a.classList.add('matched');
+              b.classList.add('matched');
+              flipped = [];
+              
+              if (matched === 6) {
+                setTimeout(() => completeGame(2), 500);
+              }
+            } else {
+              setTimeout(() => {
+                a.classList.remove('flipped');
+                b.classList.remove('flipped');
+                flipped = [];
+              }, 800);
+            }
+          }
+        };
+      });
+    }
+
+    // Game 3: Yarn Ball
+    function initYarnGame() {
+      let clicked = 0;
+      const needed = 8;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Click the yarn balls! (${clicked}/${needed})</p>
+        <div id="yarn-area" class="relative h-64 bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl overflow-hidden">
+        </div>
+      `;
+      
+      const yarnArea = document.getElementById('yarn-area');
+      const colors = ['🧶', '🧵', '🧶'];
+      
+      function spawnYarn() {
+        if (clicked >= needed) return;
+        
+        const yarn = document.createElement('div');
+        yarn.className = 'absolute text-3xl cursor-pointer transition-transform hover:scale-125';
+        yarn.textContent = colors[Math.floor(Math.random() * colors.length)];
+        yarn.style.left = Math.random() * 80 + '%';
+        yarn.style.top = Math.random() * 70 + '%';
+        
+        yarn.onclick = () => {
+          clicked++;
+          yarn.textContent = '✨';
+          yarn.style.pointerEvents = 'none';
+          setTimeout(() => yarn.remove(), 200);
+          
+          document.querySelector('#game-area p').textContent = `Click the yarn balls! (${clicked}/${needed})`;
+          
+          if (clicked >= needed) {
+            setTimeout(() => completeGame(3), 300);
+          }
+        };
+        
+        yarnArea.appendChild(yarn);
+      }
+      
+      for (let i = 0; i < needed; i++) spawnYarn();
+    }
+
+    // Game 4: Feed Me
+    function initFeedGame() {
+      let fed = 0;
+      const needed = 3;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Drag food to the cat! (${fed}/${needed})</p>
+        <div class="flex justify-between items-center h-64">
+          <div class="flex flex-col gap-2">
+            <div class="food-item text-4xl cursor-grab" draggable="true" data-food="fish">🐟</div>
+            <div class="food-item text-4xl cursor-grab" draggable="true" data-food="milk">🥛</div>
+            <div class="food-item text-4xl cursor-grab" draggable="true" data-food="treat">🍖</div>
+          </div>
+          <div id="hungry-cat" class="text-6xl transition-transform">😺</div>
+        </div>
+      `;
+      
+      const cat = document.getElementById('hungry-cat');
+      
+      document.querySelectorAll('.food-item').forEach(food => {
+        food.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', food.dataset.food);
+        });
+      });
+      
+      cat.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        cat.style.transform = 'scale(1.2)';
+      });
+      
+      cat.addEventListener('dragleave', () => {
+        cat.style.transform = 'scale(1)';
+      });
+      
+      cat.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fed++;
+        cat.textContent = '😸';
+        setTimeout(() => cat.textContent = '😺', 500);
+        cat.style.transform = 'scale(1)';
+        
+        const foods = document.querySelectorAll('.food-item');
+        if (foods[fed - 1]) foods[fed - 1].style.opacity = '0.3';
+        
+        document.querySelector('#game-area p').textContent = `Drag food to the cat! (${fed}/${needed})`;
+        
+        if (fed >= needed) {
+          setTimeout(() => completeGame(4), 500);
+        }
+      });
+    }
+
+    // Game 5: Laser Chase
+    function initLaserGame() {
+      let catches = 0;
+      const needed = 6;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Catch the laser! (${catches}/${needed})</p>
+        <div id="laser-room" class="relative h-64 bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl overflow-hidden">
+          <div id="laser-dot" class="laser-dot"></div>
+        </div>
+      `;
+      
+      const dot = document.getElementById('laser-dot');
+      const room = document.getElementById('laser-room');
+      
+      function moveDot() {
+        const maxX = room.offsetWidth - 20;
+        const maxY = room.offsetHeight - 20;
+        dot.style.left = Math.random() * maxX + 'px';
+        dot.style.top = Math.random() * maxY + 'px';
+      }
+      
+      dot.onclick = () => {
+        catches++;
+        dot.style.transform = 'scale(0)';
+        setTimeout(() => {
+          dot.style.transform = 'scale(1)';
+          moveDot();
+        }, 100);
+        
+        document.querySelector('#game-area p').textContent = `Catch the laser! (${catches}/${needed})`;
+        
+        if (catches >= needed) {
+          dot.style.display = 'none';
+          setTimeout(() => completeGame(5), 300);
+        }
+      };
+      
+      moveDot();
+      const moveInterval = setInterval(() => {
+        if (catches >= needed) {
+          clearInterval(moveInterval);
+          return;
+        }
+        moveDot();
+      }, 1500);
+    }
+
+    // Game 6: Treat Catch
+    function initTreatGame() {
+      let caught = 0;
+      const needed = 10;
+      let missed = 0;
+      const maxMiss = 5;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Catch the treats! (${caught}/${needed}) Missed: ${missed}/${maxMiss}</p>
+        <div id="treat-zone" class="relative h-64 bg-gradient-to-b from-purple-100 to-pink-100 rounded-2xl overflow-hidden">
+          <div id="catcher" class="absolute bottom-0 left-1/2 transform -translate-x-1/2 text-4xl transition-all duration-100">🧺</div>
+        </div>
+      `;
+      
+      const zone = document.getElementById('treat-zone');
+      const catcher = document.getElementById('catcher');
+      const treats = ['🍪', '🥨', '🧀', '🍖', '🐟'];
+      
+      zone.addEventListener('mousemove', (e) => {
+        const rect = zone.getBoundingClientRect();
+        const x = e.clientX - rect.left - 20;
+        catcher.style.left = x + 'px';
+      });
+      
+      function dropTreat() {
+        if (caught >= needed || missed >= maxMiss) return;
+        
+        const treat = document.createElement('div');
+        treat.className = 'treat';
+        treat.textContent = treats[Math.floor(Math.random() * treats.length)];
+        treat.style.left = Math.random() * 80 + '%';
+        
+        const duration = 3000 + Math.random() * 2000;
+        treat.style.animationDuration = duration + 'ms';
+        
+        zone.appendChild(treat);
+        
+        const checkCatch = setInterval(() => {
+          if (!treat.parentNode) {
+            clearInterval(checkCatch);
+            return;
+          }
+          
+          const treatRect = treat.getBoundingClientRect();
+          const catcherRect = catcher.getBoundingClientRect();
+          
+          if (treatRect.bottom >= catcherRect.top && 
+              treatRect.left < catcherRect.right && 
+              treatRect.right > catcherRect.left) {
+            caught++;
+            treat.remove();
+            clearInterval(checkCatch);
+            document.querySelector('#game-area p').textContent = `Catch the treats! (${caught}/${needed}) Missed: ${missed}/${maxMiss}`;
+            
+            if (caught >= needed) {
+              setTimeout(() => completeGame(6), 300);
+            }
+          }
+        }, 50);
+        
+        setTimeout(() => {
+          if (treat.parentNode) {
+            missed++;
+            treat.remove();
+            document.querySelector('#game-area p').textContent = `Catch the treats! (${caught}/${needed}) Missed: ${missed}/${maxMiss}`;
+          }
+        }, duration);
+      }
+      
+      const dropInterval = setInterval(() => {
+        if (caught >= needed || missed >= maxMiss) {
+          clearInterval(dropInterval);
+          return;
+        }
+        dropTreat();
+      }, 800);
+    }
+
+    // Game 7: Cat Nap
+    function initNapGame() {
+      const targetZone = { start: 45, end: 55 };
+      let position = 0;
+      let running = true;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Stop when the bar is in the sleep zone!</p>
+        <div class="relative h-8 bg-purple-200 rounded-full overflow-hidden mb-4">
+          <div class="absolute top-0 h-full bg-green-300 opacity-50" style="left: ${targetZone.start}%; width: ${targetZone.end - targetZone.start}%"></div>
+          <div id="nap-indicator" class="absolute top-0 w-2 h-full bg-purple-600 rounded-full transition-all"></div>
+        </div>
+        <button id="stop-nap" class="btn-lavender w-full">Stop!</button>
+      `;
+      
+      const indicator = document.getElementById('nap-indicator');
+      const stopBtn = document.getElementById('stop-nap');
+      
+      function animate() {
+        if (!running) return;
+        position = (position + 1) % 100;
+        indicator.style.left = position + '%';
+        requestAnimationFrame(animate);
+      }
+      animate();
+      
+      stopBtn.onclick = () => {
+        running = false;
+        if (position >= targetZone.start && position <= targetZone.end) {
+          stopBtn.textContent = 'Perfect nap!';
+          stopBtn.classList.add('bg-green-400');
+          setTimeout(() => completeGame(7), 500);
+        } else {
+          stopBtn.textContent = 'Try again!';
+          setTimeout(() => {
+            running = true;
+            stopBtn.textContent = 'Stop!';
+            animate();
+          }, 1000);
+        }
+      };
+    }
+
+    // Game 8: Mouse Hunt
+    function initMouseGame() {
+      let found = 0;
+      const needed = 5;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Find the hiding mice! (${found}/${needed})</p>
+        <div id="mouse-room" class="relative h-64 bg-gradient-to-br from-amber-100 to-orange-100 rounded-2xl p-4">
+        </div>
+      `;
+      
+      const room = document.getElementById('mouse-room');
+      const hidingSpots = ['📦', '🛋️', '🪴', '🧸', '🗑️', '📚', '🛏️', '🚪'];
+      
+      const mousePositions = [];
+      while (mousePositions.length < needed) {
+        const pos = Math.floor(Math.random() * hidingSpots.length);
+        if (!mousePositions.includes(pos)) mousePositions.push(pos);
+      }
+      
+      hidingSpots.forEach((spot, i) => {
+        const spotEl = document.createElement('div');
+        spotEl.className = 'absolute text-3xl cursor-pointer transition-transform hover:scale-110';
+        spotEl.textContent = spot;
+        spotEl.style.left = (i % 4) * 25 + '%';
+        spotEl.style.top = Math.floor(i / 4) * 50 + '%';
+        
+        if (mousePositions.includes(i)) {
+          spotEl.dataset.hasMouse = 'true';
+        }
+        
+        spotEl.onclick = () => {
+          if (spotEl.dataset.hasMouse === 'true' && !spotEl.dataset.found) {
+            found++;
+            spotEl.dataset.found = 'true';
+            spotEl.innerHTML = `<span class="text-2xl">🐭</span>`;
+            document.querySelector('#game-area p').textContent = `Find the hiding mice! (${found}/${needed})`;
+            
+            if (found >= needed) {
+              setTimeout(() => completeGame(8), 300);
+            }
+          }
+        };
+        
+        room.appendChild(spotEl);
+      });
+    }
+
+    // Game 9: Purr Buttons
+    function initPurrGame() {
+      const sounds = ['meow1', 'meow2', 'purr', 'meow3'];
+      let sequence = [];
+      let playerSequence = [];
+      let level = 1;
+      const maxLevel = 3;
+      
+      const colors = ['bg-pink-300', 'bg-purple-300', 'bg-blue-300', 'bg-green-300'];
+      const emojis = ['😺', '😸', '😻', '😽'];
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Watch the pattern, then repeat it! Level ${level}/${maxLevel}</p>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          ${sounds.map((_, i) => `
+            <button class="purr-btn ${colors[i]} h-20 rounded-xl text-3xl transition-all active:scale-95" data-index="${i}">${emojis[i]}</button>
+          `).join('')}
+        </div>
+        <button id="start-seq" class="btn-lavender w-full">Start</button>
+      `;
+      
+      const buttons = document.querySelectorAll('.purr-btn');
+      const startBtn = document.getElementById('start-seq');
+      
+      function playSequence() {
+        let i = 0;
+        startBtn.disabled = true;
+        
+        const interval = setInterval(() => {
+          if (i >= sequence.length) {
+            clearInterval(interval);
+            startBtn.disabled = false;
+            playerSequence = [];
+            return;
+          }
+          
+          buttons[sequence[i]].classList.add('scale-110', 'brightness-110');
+          setTimeout(() => {
+            buttons[sequence[i]].classList.remove('scale-110', 'brightness-110');
+          }, 300);
+          i++;
+        }, 600);
+      }
+      
+      function nextLevel() {
+        if (level > maxLevel) {
+          completeGame(9);
+          return;
+        }
+        
+        sequence = [];
+        for (let i = 0; i < level + 2; i++) {
+          sequence.push(Math.floor(Math.random() * 4));
+        }
+        playSequence();
+      }
+      
+      buttons.forEach((btn, i) => {
+        btn.onclick = () => {
+          if (startBtn.disabled || sequence.length === 0) return;
+          
+          playerSequence.push(i);
+          btn.classList.add('scale-110');
+          setTimeout(() => btn.classList.remove('scale-110'), 200);
+          
+          const idx = playerSequence.length - 1;
+          if (playerSequence[idx] !== sequence[idx]) {
+            document.querySelector('#game-area p').textContent = 'Wrong! Try again...';
+            setTimeout(() => {
+              playerSequence = [];
+              playSequence();
+            }, 1000);
+            return;
+          }
+          
+          if (playerSequence.length === sequence.length) {
+            level++;
+            if (level > maxLevel) {
+              completeGame(9);
+            } else {
+              document.querySelector('#game-area p').textContent = `Correct! Level ${level}/${maxLevel}`;
+              setTimeout(nextLevel, 500);
+            }
+          }
+        };
+      });
+      
+      startBtn.onclick = nextLevel;
+    }
+
+    // Game 10: Cat Spa
+    function initSpaGame() {
+      let brushCount = 0;
+      const needed = 20;
+      
+      gameArea.innerHTML += `
+        <p class="text-center text-purple-600 mb-4">Brush the cat gently! (${brushCount}/${needed})</p>
+        <div id="spa-area" class="relative h-64 bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl flex items-center justify-center">
+          <div id="spa-cat" class="text-8xl select-none">😺</div>
+        </div>
+        <div class="mt-4 text-center text-4xl cursor-grab" id="brush">🪮</div>
+      `;
+      
+      const cat = document.getElementById('spa-cat');
+      const spaArea = document.getElementById('spa-area');
+      
+      let isDragging = false;
+      
+      spaArea.addEventListener('mousedown', () => isDragging = true);
+      spaArea.addEventListener('mouseup', () => isDragging = false);
+      spaArea.addEventListener('mouseleave', () => isDragging = false);
+      
+      spaArea.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        
+        const rect = cat.getBoundingClientRect();
+        const catX = rect.left + rect.width / 2;
+        const catY = rect.top + rect.height / 2;
+        const dist = Math.hypot(e.clientX - catX, e.clientY - catY);
+        
+        if (dist < 60) {
+          brushCount++;
+          cat.textContent = brushCount % 2 === 0 ? '😸' : '😺';
+          
+          document.querySelector('#game-area p').textContent = `Brush the cat gently! (${brushCount}/${needed})`;
+          
+          if (brushCount >= needed) {
+            cat.textContent = '😻';
+            setTimeout(() => completeGame(10), 300);
+          }
+        }
+      });
+      
+      // Touch support
+      spaArea.addEventListener('touchmove', (e) => {
+        const touch = e.touches[0];
+        const rect = cat.getBoundingClientRect();
+        const catX = rect.left + rect.width / 2;
+        const catY = rect.top + rect.height / 2;
+        const dist = Math.hypot(touch.clientX - catX, touch.clientY - catY);
+        
+        if (dist < 60) {
+          brushCount++;
+          cat.textContent = brushCount % 2 === 0 ? '😸' : '😺';
+          
+          document.querySelector('#game-area p').textContent = `Brush the cat gently! (${brushCount}/${needed})`;
+          
+          if (brushCount >= needed) {
+            cat.textContent = '😻';
+            setTimeout(() => completeGame(10), 300);
+          }
+        }
+      });
+    }
+
+    // Show final message
+    function showFinalMessage() {
+      finalModal.classList.remove('hidden');
+      finalModal.classList.add('flex');
+      
+      finalContent.innerHTML = `
+        <div class="mb-6">
+          <div class="inline-block wiggle">
+            <div class="cat-face mx-auto" style="transform: scale(1.5);">
+              <div class="cat-ear left"><div class="cat-ear-inner"></div></div>
+              <div class="cat-ear right"><div class="cat-ear-inner"></div></div>
+              <div class="cat-eye left"></div>
+              <div class="cat-eye right"></div>
+              <div class="cat-nose"></div>
+              <div class="cat-mouth"></div>
+              <div class="cat-whisker left-1"></div>
+              <div class="cat-whisker left-2"></div>
+              <div class="cat-whisker left-3"></div>
+              <div class="cat-whisker right-1"></div>
+              <div class="cat-whisker right-2"></div>
+              <div class="cat-whisker right-3"></div>
+            </div>
+          </div>
+        </div>
+        <h2 class="title-font text-3xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-purple-600 mb-4 heart-burst">
+          Amr kuchupuchu Mehi
+        </h2>
+        <p class="text-purple-700 text-lg mb-6">You completed all 10 games!</p>
+        <div class="flex justify-center gap-2 text-3xl heart-burst" style="animation-delay: 0.3s;">
+          <span>💜</span><span>🐱</span><span>💜</span><span>🐱</span><span>💜</span>
+        </div>
+        <button onclick="location.reload()" class="btn-lavender mt-6">Play Again</button>
+      `;
+    }
+
+    // Initialize
+    createPawPrints();
+    renderGames();
+  </script>
+</body>
+</html>
